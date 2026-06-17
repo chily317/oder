@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>悟茶道｜線上點單</title>
+  <style>
+    :root {
+      --bg: #f3eadf;
+      --card: rgba(255, 252, 246, 0.94);
+      --brown: #4f382d;
+      --brown-2: #6b4a3b;
+      --accent: #d45d2d;
+      --accent-soft: #fff0e8;
+      --line: #d8c2ae;
+      --text: #2f241f;
+      --muted: #76675e;
+      --shadow: 0 20px 45px rgba(79, 56, 45, 0.16);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top, rgba(255,255,255,0.85), transparent 28%),
+        linear-gradient(135deg, rgba(255,255,255,0.35), transparent 45%),
+        #d8bda6;
+      min-height: 100vh;
+    }
+
+    .page {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 32px 20px 56px;
+    }
+
+    .hero {
+      background: linear-gradient(180deg, rgba(255,248,238,0.96), rgba(248,239,228,0.92));
+      border: 4px solid var(--brown);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212,93,45,0.08), transparent 68%);
+      z-index: 0;
+    }
+
+    .hero::before { top: -80px; left: -50px; }
+    .hero::after { right: -60px; bottom: -100px; }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .brand-tag {
+      display: inline-block;
+      background: var(--brown);
+      color: #fff;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(34px, 5vw, 54px);
+      color: var(--brown);
+    }
+
+    .lead {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+
+    .hero-note {
+      display: grid;
+      gap: 12px;
+      background: rgba(255,255,255,0.7);
+      border: 1px solid rgba(107,74,59,0.16);
+      border-radius: 20px;
+      padding: 20px;
+    }
+
+    .hero-note strong {
+      color: var(--accent);
+      font-size: 26px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(320px, 0.8fr);
+      gap: 24px;
+      margin-top: 28px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 2px solid rgba(79,56,45,0.18);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      backdrop-filter: blur(4px);
+    }
+
+    .panel h2 {
+      margin: 0 0 18px;
+      color: var(--brown);
+      font-size: 26px;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .category {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      background: rgba(255,255,255,0.66);
+    }
+
+    .category h3 {
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 21px;
+      color: var(--brown);
+    }
+
+    .size-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: normal;
+      letter-spacing: 1px;
+    }
+
+    .drink-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .drink-item {
+      display: block;
+      border: 1px solid rgba(107,74,59,0.18);
+      border-radius: 14px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+      background: rgba(255,252,248,0.9);
+    }
+
+    .drink-item:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+      box-shadow: 0 10px 18px rgba(107,74,59,0.08);
+    }
+
+    .drink-item.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 12px 22px rgba(212,93,45,0.14);
+    }
+
+    .drink-item input { display: none; }
+
+    .drink-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .drink-name {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .prices {
+      font-weight: 800;
+      color: var(--accent);
+      white-space: nowrap;
+      font-size: 16px;
+    }
+
+    .subtext {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .controls {
+      display: grid;
+      gap: 18px;
+    }
+
+    .control-group h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      color: var(--brown);
+    }
+
+    .option-chips,
+    .addon-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chip,
+    .addon {
+      position: relative;
+    }
+
+    .chip input,
+    .addon input { display: none; }
+
+    .chip span,
+    .addon span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      color: var(--brown-2);
+      font-weight: 600;
+    }
+
+    .chip input:checked + span,
+    .addon input:checked + span {
+      background: var(--brown);
+      color: #fff;
+      border-color: var(--brown);
+      box-shadow: 0 8px 16px rgba(79,56,45,0.18);
+    }
+
+    .qty-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .qty-row input {
+      width: 110px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      font-size: 16px;
+    }
+
+    .summary-card {
+      position: sticky;
+      top: 20px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .summary-block {
+      background: rgba(255,255,255,0.82);
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px dashed rgba(79,56,45,0.24);
+    }
+
+    .summary-title {
+      margin: 0 0 10px;
+      font-size: 18px;
+      color: var(--brown);
+    }
+
+    .summary-list {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .price-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 18px;
+      color: var(--brown);
+      font-weight: 700;
+    }
+
+    .price-total strong {
+      color: var(--accent);
+      font-size: 36px;
+    }
+
+    .discount-note,
+    .promo {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .checkout {
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #c84e1f, #df6e38);
+      color: #fff;
+      padding: 14px 18px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 12px 24px rgba(200,78,31,0.3);
+    }
+
+    .checkout:hover { filter: brightness(1.03); }
+
+    .footer-note {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 980px) {
+      .hero-inner,
+      .layout,
+      .menu-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-card { position: static; }
+    }
+
+    @media (max-width: 640px) {
+      .page { padding: 18px 12px 32px; }
+      .hero, .panel { padding: 18px; }
+      h1 { font-size: 30px; }
+      .drink-row { flex-direction: column; align-items: flex-start; }
+      .prices { font-size: 15px; }
+      .price-total strong { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <div class="hero-inner">
+        <div>
+          <span class="brand-tag">MENU ORDER</span>
+          <h1>悟茶道｜線上版訂單</h1>
+          <p class="lead">依照你提供的菜單製作成可直接點選的線上訂單頁。可選擇飲品、杯型、甜度、冰塊、加料與數量，右側會即時計算總價。</p>
+        </div>
+        <div class="hero-note">
+          <div>活動優惠</div>
+          <strong>全品項買五送一</strong>
+          <div>加料區：珍珠 / 波霸 / 椰果 +10、布丁 +15、鮮奶 +20</div>
+        </div>
+      </div>
+    </section>
+
+    <main class="layout">
+      <section class="panel">
+        <h2>1. 選擇飲品</h2>
+        <div id="menuGrid" class="menu-grid"></div>
+      </section>
+
+      <aside class="panel summary-card">
+        <div>
+          <h2>2. 客製化訂單</h2>
+        </div>
+
+        <div class="controls">
+          <div class="control-group">
+            <h3>杯型</h3>
+            <div class="option-chips" id="sizeOptions"></div>
+          </div>
+
+          <div class="control-group">
+            <h3>甜度</h3>
+            <div class="option-chips" id="sugarOptions"></div>
+          </div>
+
+          <div class="control-group">
+            <h3>冰塊</h3>
+            <div class="option-chips" id="iceOptions"></div>
+          </div>
+
+          <div class="control-group">
+            <h3>加料</h3>
+            <div class="addon-list" id="addonOptions"></div>
+          </div>
+
+          <div class="control-group">
+            <h3>數量</h3>
+            <div class="qty-row">
+              <input id="quantityInput" type="number" min="1" value="1" />
+              <span class="subtext">買五送一會顯示於右側摘要</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-block">
+          <h3 class="summary-title">訂單摘要</h3>
+          <ol class="summary-list" id="summaryList"></ol>
+        </div>
+
+        <div class="summary-block">
+          <div class="price-total">
+            <span>總金額</span>
+            <strong id="totalPrice">$0</strong>
+          </div>
+          <p class="discount-note" id="discountNote">目前未達買五送一門檻</p>
+          <button class="checkout" id="copyButton" type="button">複製訂單內容</button>
+          <div class="footer-note">這是前端展示版，可直接在手機或電腦開啟使用；若你要，我也可以下一步幫你接成 Google 表單、LINE 點單或後台收單版本。</div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const menuData = [
+      {
+        category: '原茶系列',
+        items: [
+          { name: '古早の紅茶', prices: { L: 25, XL: 30 } },
+          { name: '蔗香綠茶', prices: { L: 25, XL: 30 } },
+          { name: '二七青', prices: { L: 25, XL: 30 } },
+          { name: '台灣冬片', prices: { L: 25, XL: 30 } },
+          { name: '桂香烏龍', prices: { L: 25, XL: 30 } },
+          { name: '烏龍綠茶', prices: { L: 25, XL: 30 } },
+          { name: '麥茶', prices: { L: 25, XL: 30 } },
+          { name: '燻蜜紅茶', prices: { L: 30, XL: 35 } }
+        ]
+      },
+      {
+        category: '奶香系列',
+        items: [
+          { name: '奶香紅茶', prices: { L: 35, XL: 40 } },
+          { name: '奶香綠茶', prices: { L: 35, XL: 40 } },
+          { name: '奶香青茶', prices: { L: 35, XL: 40 } },
+          { name: '奶香烏龍', prices: { L: 35, XL: 40 } },
+          { name: '波霸奶茶', prices: { L: 35, XL: 40 } },
+          { name: '麥香奶茶', prices: { L: 35, XL: 40 } },
+          { name: '奶茶の兄弟', prices: { L: 50, XL: 55 } }
+        ]
+      },
+      {
+        category: '鮮奶系列',
+        items: [
+          { name: '古早の奶茶', prices: { L: 40, XL: 45 } },
+          { name: '鮮奶紅茶', prices: { L: 45, XL: 50 } },
+          { name: '鮮奶綠茶', prices: { L: 45, XL: 50 } },
+          { name: '鮮奶青茶', prices: { L: 45, XL: 50 } },
+          { name: '鮮奶烏龍', prices: { L: 45, XL: 50 } },
+          { name: '冬瓜鮮奶', prices: { L: 45, XL: 50 } },
+          { name: '麥香鮮奶茶', prices: { L: 45, XL: 50 } },
+          { name: '波霸鮮奶茶', prices: { L: 45, XL: 50 } }
+        ]
+      },
+      {
+        category: '冬瓜系列',
+        items: [
+          { name: '冬瓜茶', prices: { L: 25, XL: 30 } },
+          { name: '冬瓜青茶', prices: { L: 30, XL: 35 } },
+          { name: '冬瓜綠茶', prices: { L: 30, XL: 35 } },
+          { name: '冬瓜紅茶', prices: { L: 30, XL: 35 } },
+          { name: '冬瓜麥茶', prices: { L: 30, XL: 35 } },
+          { name: '冬瓜烏龍', prices: { L: 30, XL: 35 } },
+          { name: '冬瓜檸檬', prices: { L: 35, XL: 40 } }
+        ]
+      },
+      {
+        category: '特調系列',
+        items: [
+          { name: '百香QQ綠', prices: { L: 55, XL: 60 } },
+          { name: '百香QQ青', prices: { L: 55, XL: 60 } },
+          { name: '金桔檸檬', prices: { L: 50, XL: 60 } },
+          { name: '梅子綠茶', prices: { L: 45, XL: 50 } },
+          { name: '梅子青茶', prices: { L: 45, XL: 50 } },
+          { name: '多多綠茶', prices: { L: 45, XL: 55 } },
+          { name: '阿華田', prices: { L: 50, XL: 55 } },
+          { name: '特調咖啡', prices: { L: 50, XL: 55 } },
+          { name: '芋頭鮮奶', prices: { L: 55, XL: 60 } },
+          { name: '芋見幸福のㄋㄟ', prices: { L: 65, XL: 70 } },
+          { name: '冰淇淋紅茶', prices: { L: 50 } },
+          { name: '冰淇淋綠茶', prices: { L: 50 } }
+        ]
+      }
+    ];
+
+    const sugarLevels = ['無糖', '1分', '微糖', '半糖', '8分', '正常'];
+    const iceLevels = ['溫', '熱', '去冰', '微冰', '少冰', '正常'];
+    const addons = [
+      { name: '珍珠', price: 10 },
+      { name: '波霸', price: 10 },
+      { name: '椰果', price: 10 },
+      { name: '布丁', price: 15 },
+      { name: '鮮奶', price: 20 }
+    ];
+
+    const state = {
+      selectedDrink: menuData[0].items[0],
+      selectedCategory: menuData[0].category,
+      size: 'L',
+      sugar: '正常',
+      ice: '正常',
+      addons: [],
+      quantity: 1
+    };
+
+    const menuGrid = document.getElementById('menuGrid');
+    const sizeOptions = document.getElementById('sizeOptions');
+    const sugarOptions = document.getElementById('sugarOptions');
+    const iceOptions = document.getElementById('iceOptions');
+    const addonOptions = document.getElementById('addonOptions');
+    const quantityInput = document.getElementById('quantityInput');
+    const summaryList = document.getElementById('summaryList');
+    const totalPrice = document.getElementById('totalPrice');
+    const discountNote = document.getElementById('discountNote');
+    const copyButton = document.getElementById('copyButton');
+
+    function formatPriceMap(prices) {
+      return Object.entries(prices).map(([size, price]) => `${size} $${price}`).join(' / ');
+    }
+
+    function renderMenu() {
+      menuGrid.innerHTML = menuData.map(group => `
+        <section class="category">
+          <h3>${group.category}<span class="size-label">L / XL</span></h3>
+          <div class="drink-list">
+            ${group.items.map(item => {
+              const checked = state.selectedDrink.name === item.name;
+              return `
+                <label class="drink-item ${checked ? 'active' : ''}">
+                  <input type="radio" name="drink" value="${item.name}" ${checked ? 'checked' : ''} />
+                  <div class="drink-row">
+                    <div>
+                      <div class="drink-name">${item.name}</div>
+                      <div class="subtext">${group.category}</div>
+                    </div>
+                    <div class="prices">${formatPriceMap(item.prices)}</div>
+                  </div>
+                </label>`;
+            }).join('')}
+          </div>
+        </section>
+      `).join('');
+
+      menuGrid.querySelectorAll('input[name="drink"]').forEach(input => {
+        input.addEventListener('change', () => {
+          for (const group of menuData) {
+            const found = group.items.find(item => item.name === input.value);
+            if (found) {
+              state.selectedDrink = found;
+              state.selectedCategory = group.category;
+              if (!found.prices[state.size]) {
+                state.size = Object.keys(found.prices)[0];
+              }
+            }
+          }
+          renderAll();
+        });
+      });
+    }
+
+    function renderRadioOptions(container, name, options, selected, onChange) {
+      container.innerHTML = options.map(option => `
+        <label class="chip">
+          <input type="radio" name="${name}" value="${option}" ${selected === option ? 'checked' : ''} />
+          <span>${option}</span>
+        </label>
+      `).join('');
+
+      container.querySelectorAll(`input[name="${name}"]`).forEach(input => {
+        input.addEventListener('change', () => onChange(input.value));
+      });
+    }
+
+    function renderAddons() {
+      addonOptions.innerHTML = addons.map(addon => `
+        <label class="addon">
+          <input type="checkbox" value="${addon.name}" ${state.addons.includes(addon.name) ? 'checked' : ''} />
+          <span>${addon.name} +$${addon.price}</span>
+        </label>
+      `).join('');
+
+      addonOptions.querySelectorAll('input[type="checkbox"]').forEach(input => {
+        input.addEventListener('change', () => {
+          if (input.checked) {
+            state.addons.push(input.value);
+          } else {
+            state.addons = state.addons.filter(name => name !== input.value);
+          }
+          updateSummary();
+        });
+      });
+    }
+
+    function getUnitPrice() {
+      const base = state.selectedDrink.prices[state.size] || Object.values(state.selectedDrink.prices)[0];
+      const addonTotal = state.addons.reduce((sum, name) => {
+        const addon = addons.find(item => item.name === name);
+        return sum + (addon ? addon.price : 0);
+      }, 0);
+      return base + addonTotal;
+    }
+
+    function updateSummary() {
+      const unitPrice = getUnitPrice();
+      const qty = Math.max(1, Number(quantityInput.value) || 1);
+      state.quantity = qty;
+
+      const freeCount = Math.floor(qty / 6);
+      const payableQty = qty - freeCount;
+      const total = unitPrice * payableQty;
+      const addonText = state.addons.length ? state.addons.join('、') : '無';
+
+      summaryList.innerHTML = `
+        <li>品項：${state.selectedDrink.name}（${state.selectedCategory}）</li>
+        <li>杯型：${state.size}</li>
+        <li>甜度：${state.sugar}</li>
+        <li>冰塊：${state.ice}</li>
+        <li>加料：${addonText}</li>
+        <li>單價：$${unitPrice}</li>
+        <li>數量：${qty} 杯</li>
+      `;
+
+      totalPrice.textContent = `$${total}`;
+      discountNote.textContent = freeCount > 0
+        ? `已套用買五送一：本次免費 ${freeCount} 杯，結帳 ${payableQty} 杯`
+        : '目前未達買五送一門檻';
+    }
+
+    function renderSizes() {
+      const sizeList = Object.keys(state.selectedDrink.prices);
+      renderRadioOptions(sizeOptions, 'size', sizeList, state.size, value => {
+        state.size = value;
+        updateSummary();
+      });
+    }
+
+    function renderAll() {
+      renderMenu();
+      renderSizes();
+      renderRadioOptions(sugarOptions, 'sugar', sugarLevels, state.sugar, value => {
+        state.sugar = value;
+        updateSummary();
+      });
+      renderRadioOptions(iceOptions, 'ice', iceLevels, state.ice, value => {
+        state.ice = value;
+        updateSummary();
+      });
+      renderAddons();
+      quantityInput.value = state.quantity;
+      updateSummary();
+    }
+
+    quantityInput.addEventListener('input', updateSummary);
+
+    copyButton.addEventListener('click', async () => {
+      const text = [
+        '悟茶道｜線上訂單',
+        `品項：${state.selectedDrink.name}`,
+        `分類：${state.selectedCategory}`,
+        `杯型：${state.size}`,
+        `甜度：${state.sugar}`,
+        `冰塊：${state.ice}`,
+        `加料：${state.addons.length ? state.addons.join('、') : '無'}`,
+        `數量：${state.quantity}`,
+        `總價：${totalPrice.textContent}`,
+        `${discountNote.textContent}`
+      ].join('\n');
+
+      try {
+        await navigator.clipboard.writeText(text);
+        copyButton.textContent = '已複製訂單內容';
+      } catch (error) {
+        copyButton.textContent = '複製失敗，請手動複製';
+      }
+
+      setTimeout(() => {
+        copyButton.textContent = '複製訂單內容';
+      }, 1800);
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
